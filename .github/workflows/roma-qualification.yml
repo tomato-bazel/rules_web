@@ -62,8 +62,8 @@ jobs:
             https://bcr.bazel.build
           build-args: |
             --jobs=2
-            //qualification:fixture_ast
-          test-args: //qualification/...
+            //...
+          test-args: //...
       - name: Capture roma qualification evidence
         if: always()
         shell: bash
@@ -116,10 +116,16 @@ jobs:
           set -euo pipefail
           scratch=$(mktemp -d "$RUNNER_TEMP/bazel-qualification.XXXXXX")
           printf 'BAZEL_QUALIFICATION_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
-          bazel=(bazel --nosystem_rc --nohome_rc "--output_user_root=$scratch")
+          bazel=(bazel --nosystem_rc --nohome_rc --host_jvm_args=-Xmx2g "--output_user_root=$scratch")
           flags=(--registry=https://registry.tbzl.dev/ --registry=https://bcr.bazel.build/
-            --remote_cache= --remote_executor= --jobs=4)
-          "${bazel[@]}" build "${flags[@]}" //qualification:fixture_ast
+            --remote_cache= --remote_executor= --jobs=2)
+          "${bazel[@]}" build "${flags[@]}" //...
+          tests=$("${bazel[@]}" query --registry=https://registry.tbzl.dev/ --registry=https://bcr.bazel.build/ 'tests(//...)')
+          if [[ -n "$tests" ]]; then
+            "${bazel[@]}" test "${flags[@]}" //... --test_output=errors
+          else
+            echo "No test targets declared. Build and AST parity are checked."
+          fi
       - name: Capture bazel qualification evidence
         if: always()
         shell: bash
