@@ -1,0 +1,35 @@
+load("//web/webidl:rules.bzl", "webidl_library", "webidl_parse")
+load("//web/webidl:toolchain.bzl", "webidl_toolchain")
+load(":runner.bzl", "fixture_runner")
+
+fixture_runner(
+    name = "runner",
+    src = "runner.sh",
+)
+
+webidl_toolchain(
+    name = "implementation",
+    runner = ":runner",
+)
+
+toolchain(
+    name = "registered",
+    toolchain = ":implementation",
+    toolchain_type = "//web/webidl:toolchain_type",
+)
+
+webidl_library(
+    name = "base",
+    srcs = ["Base.webidl"],
+)
+
+webidl_library(
+    name = "derived",
+    srcs = ["Derived.webidl"],
+    deps = [":base"],
+)
+
+webidl_parse(
+    name = "fixture_ast",
+    src = ":derived",
+)
