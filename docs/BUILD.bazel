@@ -1,0 +1,25 @@
+load("@rules_readme//readme:module.bzl", "module_readme")
+
+# The README is generated: edit README.md.tmpl, then bazel run //docs:module_readme.write.
+module_readme(
+    name = "module_readme",
+    setup = """
+# MODULE.bazel
+bazel_dep(name = "firefox_webidl_parser", version = "0.0.1")
+register_toolchains("@firefox_webidl_parser//:webidl_toolchain")
+
+# BUILD.bazel
+load("@rules_web//web/webidl:rules.bzl", "webidl_library", "webidl_parse")
+
+webidl_library(
+    name = "html_details",
+    srcs = ["HTMLDetailsElement.webidl"],
+)
+
+webidl_parse(
+    name = "html_details_ast",
+    src = ":html_details",
+)
+""",
+    template = "README.md.tmpl",
+)

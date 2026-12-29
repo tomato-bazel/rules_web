@@ -3,6 +3,7 @@ name: ci
 on:
   push:
     branches: [main]
+  pull_request:
 
 permissions:
   contents: read
@@ -12,6 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  rules:
+    uses: tomato-bazel/setup-tbzl/.github/workflows/rules-ci.yml@v1
+
   roma:
     name: Roma alpha.7 on Boston
     if: github.ref == 'refs/heads/main' && !github.event.deleted
@@ -60,10 +64,26 @@ jobs:
             https://registry.tbzl.dev
             https://bcr.bazel.build
           build-args: |
+            --define
+            @protobuf//bazel/toolchains:prefer_prebuilt_protoc=true
             --jobs=2
             //...
-          test-args: //...
+          test-args: |
+            --define
+            @protobuf//bazel/toolchains:prefer_prebuilt_protoc=true
+            //...
       - name: Verify WebIDL fixture output
         run: |
           printf '%s\n' '{"inputs":["Base","Derived"]}' |
             cmp - roma-out/bin/qualification/fixture_ast.json
+
+  gate:
+    name: rules gate
+    if: always()
+    needs: [rules, roma]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: tomato-bazel/setup-tbzl/gate@v1
+        with:
+          needs: ${{ toJSON(needs) }}
+          may-skip: roma

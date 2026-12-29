@@ -27,4 +27,10 @@ bazel_dep(name = "platforms", version = "1.0.0")
 bazel_dep(name = "bazel_skylib", version = "1.8.2")
 bazel_dep(name = "rules_python", version = "1.7.0")
 
-register_toolchains("//qualification:registered", dev_dependency = True)
+register_toolchains(
+    "//qualification:registered",
+    dev_dependency = True,
+)
+
+# README.md and docs/ are generated.
+bazel_dep(name = "rules_readme", version = "0.0.6", dev_dependency = True)

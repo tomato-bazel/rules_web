@@ -1,3 +1,4 @@
+<!-- Generated from //docs:README.md.tmpl. Edit that file, then: bazel run //docs:module_readme.write -->
 # rules_web
 
 Bazel toolchain types and rules for W3C / WHATWG web-standards specs —
@@ -21,9 +22,19 @@ touching the consumer.
 
 ## Consumer usage (WebIDL — v0 shape)
 
-```python
-# MODULE.bazel
+Add the registry to `.bazelrc`. Bazel asks registries in order, so keep it first:
+
+```
+common --registry=https://registry.tbzl.dev/
+common --registry=https://bcr.bazel.build/
+```
+
+Then in `MODULE.bazel`:
+
+```starlark
 bazel_dep(name = "rules_web", version = "0.0.1")
+
+# MODULE.bazel
 bazel_dep(name = "firefox_webidl_parser", version = "0.0.1")
 register_toolchains("@firefox_webidl_parser//:webidl_toolchain")
 

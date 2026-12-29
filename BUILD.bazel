@@ -1,1 +1,3 @@
 # rules_web root — toolchain types + rules live under //web/<spec>/.
+
+exports_files(["README.md"])

@@ -1,3 +1,6 @@
+common --registry=https://registry.tbzl.dev/
+common --registry=https://bcr.bazel.build/
+
 # Bazel module registries. Premium first so its private modules win
 # (firefox_webidl_parser implements webidl_toolchain_type and lives there),
 # then the public fastverk registry, then BCR.
@@ -5,3 +8,8 @@
 # Forward `gh auth token` for private premium-registry fetches.
 
 try-import %workspace%/user.bazelrc
+
+# Docs need protoc. Take the released binary instead of compiling it for minutes.
+build --@@protobuf+//bazel/toolchains:prefer_prebuilt_protoc=true
+
+test --test_output=errors
